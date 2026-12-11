@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delivery Assurance prototype</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Interactive prototype of a delivery assurance console for e-commerce logistics. It tracks each shipment against promised milestones, flags stalled orders and stale tracking, assigns fault by custody, and calculates courier claims. Built on synthetic data; resembles a logistics control tower or carrier scorecard dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef1f3;--panel:#fff;--ink:#16252d;--mute:#5d6e77;--line:#d3dbe0;--ok:#1d7a5a;--warn:#b7791f;--bad:#c2362b;--accent:#0f4c5c;--chip:#e3ebee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--panel:#17262d;--ink:#e6eef1;--mute:#93a5ad;--line:#2b3e47;--ok:#4cc79a;--warn:#e3a94a;--bad:#ef6f62;--accent:#6cc3d6;--chip:#22353e}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--panel:#17262d;--ink:#e6eef1;--mute:#93a5ad;--line:#2b3e47;--ok:#4cc79a;--warn:#e3a94a;--bad:#ef6f62;--accent:#6cc3d6;--chip:#22353e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Familjen Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:0 0 2px;font-weight:700}
+h2{font-size:16px;margin:0 0 10px;font-weight:700}
+p.sub{margin:0 0 16px;color:var(--mute);max-width:70ch}
+.clock{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.clock b{min-width:150px}
+.clock input{flex:1;min-width:180px;accent-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.kpi span{display:block;color:var(--mute);font-size:13px}
+.kpi strong{font-size:24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.ship{display:block;width:100%;text-align:left;background:none;color:inherit;font:inherit;border:1px solid var(--line);border-left-width:5px;border-radius:4px;padding:9px 11px;margin-bottom:8px;cursor:pointer}
+.ship[aria-pressed="true"]{background:var(--chip);outline:2px solid var(--accent)}
+.ship small{color:var(--mute);display:block}
+.s-ok{border-left-color:var(--ok)}.s-warn{border-left-color:var(--warn)}.s-bad{border-left-color:var(--bad)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--chip);margin-left:6px}
+.t-bad{color:var(--bad)}.t-warn{color:var(--warn)}.t-ok{color:var(--ok)}
+ol.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--line)}
+ol.tl li{position:relative;padding:0 0 12px 14px}
+ol.tl li::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:3px solid var(--mute)}
+ol.tl li.ok::before{border-color:var(--ok)}ol.tl li.late::before,ol.tl li.warn::before{border-color:var(--warn)}ol.tl li.bad::before{border-color:var(--bad);background:var(--bad)}
+ol.tl small{color:var(--mute);display:block}
+.box{border:1px dashed var(--line);border-radius:4px;padding:10px 12px;margin-top:12px;font-size:14px}
+.box pre{margin:6px 0 0;white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+button.act{font:inherit;background:var(--accent);color:var(--bg);border:0;border-radius:4px;padding:6px 12px;cursor:pointer;margin-top:8px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+p.sub a{color:var(--accent)}
+.banner{background:var(--chip);border-bottom:1px solid var(--line);text-align:center;font-size:13px;padding:8px 12px;color:var(--mute)}
+.contact{margin-top:18px}
+.contact form{display:grid;gap:10px;max-width:520px}
+.contact label{display:grid;gap:4px;font-size:14px}
+.contact input,.contact textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+.contact textarea{min-height:110px;resize:vertical}
+.contact a{color:var(--accent)}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="banner">Prototype on synthetic data. All company names are fictional; any resemblance to real businesses is coincidental.</div>
+<div class="wrap">
+<h1>Delivery Assurance</h1>
+<p class="sub">Every shipment is checked against its promised milestones. Failures surface here before the customer has to complain. Prototype on synthetic data modeled on one cross-border order split into three shipments. <a href="guide.html">Read the one-page guide.</a></p>
+
+<div class="clock">
+<b id="clk"></b>
+<label for="day" class="sr" style="position:absolute;left:-9999px">Simulated day</label>
+<input id="day" type="range" min="0" max="30" value="30">
+<span style="color:var(--mute);font-size:13px">Drag to replay the order from Nov 10 to Dec 10</span>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+<div>
+<div class="panel"><h2>Shipments</h2><div id="list"></div></div>
+<div class="panel" style="margin-top:14px"><h2>Carrier scorecard</h2><div class="scroll" id="score"></div></div>
+</div>
+<div class="panel" id="detail"></div>
+</div>
+<p class="note">Illustrative figures only. Liability caps, fault splits and SLA windows are placeholders and would be set from real carrier contracts and reviewed by a transport lawyer.</p>
+
+<section class="panel contact" id="contact">
+<h2>Contact and feedback</h2>
+<p class="sub">Interested in a free 30-day pilot? Tell us about your delivery challenges, or send feedback on this prototype.</p>
+<form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+<input type="hidden" name="form-name" value="feedback">
+<p style="display:none"><label>Don’t fill this out: <input name="bot-field"></label></p>
+<label>Name<input type="text" name="name" required autocomplete="name"></label>
+<label>Email<input type="email" name="email" required autocomplete="email"></label>
+<label>Message<textarea name="message" required></textarea></label>
+<div><button class="act" type="submit">Send message</button></div>
+</form>
+<p class="note">Prefer email? Write to <a href="mailto:unpopularconversations@gmail.com">unpopularconversations@gmail.com</a>.</p>
+</section>
+</div>
+<footer>© 2026 Annie Maurice Ekanem. All rights reserved. This prototype uses synthetic data and is shown for evaluation only. Copying, reproducing, or reusing its design, code, or concept without written permission is prohibited. Feedback you submit may be used to improve the product.</footer>
+
+<script>
+var START=new Date(2026,10,10);
+function fmt(d){var x=new Date(START.getTime()+d*864e5);return x.toLocaleDateString("en-US",{month:"short",day:"numeric"})}
+var CAP=100;
+var S=[
+{id:"A",name:"Carrier A shipment",items:"8 items",carrier:"Carrier A",refund:71.40,promise:20,
+ split:[["Carrier A",60],["Customs",25],["Marketplace",15]],
+ ms:[["Packed and handed to carrier",2,0,"Marketplace FC"],["First carrier scan",3,3,"Carrier A"],["Linehaul movement scan",8,6,"Carrier A"],["Customs clearance",14,22,"Customs"],["Delivered",20,null,"Carrier A"]],
+ last:22},
+{id:"B",name:"Carrier B international shipment",items:"4 items",carrier:"Carrier B",refund:38.20,promise:23,
+ split:[["Carrier B",40],["Customs",40],["Marketplace",20]],
+ ms:[["Packed and handed to carrier",11,9,"Marketplace FC"],["First carrier scan",12,12,"Carrier B"],["Customs clearance",20,24,"Customs"],["Delivered",23,null,"Carrier B"]],
+ last:24},
+{id:"C",name:"Copper anklet",items:"1 item",carrier:"None yet",refund:26.52,promise:22,
+ split:[["Marketplace",100]],
+ ms:[["Stock confirmed at nearest FC",1,null,"Marketplace FC"],["Inter-FC transfer started",2,18,"Marketplace FC"],["Packed and handed to carrier",6,null,"Marketplace FC"],["Delivered",22,null,"None"]],
+ last:null}
+];
+function state(s,t){
+ var out=[],br=0,late=0,delay=0;
+ s.ms.forEach(function(m){
+  var done=m[2]!==null&&m[2]<=t,st,over=0;
+  if(done){over=Math.max(0,m[2]-m[1]);st=over>0?"late":"ok";if(over>0){br++;late+=over;}}
+  else if(t>m[1]){over=t-m[1];st="bad";br++;late+=over}
+  else st="pend";
+  if(st!=="pend"&&over>0)delay=Math.max(delay,over);
+  out.push({n:m[0],due:m[1],at:m[2],holder:m[3],st:st,over:over,done:done});
+ });
+ var delivered=out[out.length-1].done;
+ var lastSig=-1;out.forEach(function(o){if(o.done&&o.at>lastSig)lastSig=o.at});
+ var gap=t-lastSig,stale=!delivered&&gap>5;
+ var overdue=!delivered&&t>s.promise;
+ var sev=overdue?"bad":(br>0||stale)?"warn":"ok";
+ var eta=s.promise+delay;
+ return{m:out,br:br,late:late,stale:stale,gap:gap,sev:sev,overdue:overdue,eta:eta,delivered:delivered};
+}
+var sel="A",t=30;
+function money(x){return"$"+x.toFixed(2)}
+function render(){
+ t=+document.getElementById("day").value;
+ document.getElementById("clk").textContent="Today: "+fmt(t)+" (day "+t+")";
+ var all=S.map(function(s){return state(s,t)});
+ var open=0,stale=0,rec=0,refund=0;
+ all.forEach(function(a,i){
+  if(a.sev!=="ok")open++;if(a.stale)stale++;
+  if(a.overdue){refund+=S[i].refund;S[i].split.forEach(function(p){if(p[0]===S[i].carrier)rec+=Math.min(S[i].refund*p[1]/100,CAP)})}
+ });
+ document.getElementById("kpis").innerHTML=
+ k("Shipments at risk",open+" of "+S.length)+k("Stale tracking (5+ days)",stale)+k("Refund exposure",money(refund))+k("Claimable from carriers",money(rec));
+ document.getElementById("list").innerHTML=S.map(function(s,i){var a=all[i];
+  var msg=a.delivered?"Delivered":a.overdue?"Past promised date by "+(t-s.promise)+" days":a.stale?"No scan for "+a.gap+" days":a.br?a.br+" milestone slip(s)":"On track";
+  return'<button class="ship s-'+a.sev+'" data-id="'+s.id+'" aria-pressed="'+(s.id===sel)+'"><b>'+s.name+'</b><span class="tag">'+s.items+'</span><small class="t-'+a.sev+'">'+msg+'</small></button>'}).join("");
+ document.querySelectorAll(".ship").forEach(function(b){b.onclick=function(){sel=b.dataset.id;render()}});
+ var P={};
+ all.forEach(function(a,i){a.m.forEach(function(m){
+  var h=m.holder;if(h==="None")return;P[h]=P[h]||{n:0,d:0,tot:0};
+  if(m.st!=="pend"){P[h].tot++;if(m.over>0){P[h].n++;P[h].d+=m.over}}})});
+ document.getElementById("score").innerHTML='<table><tr><th>Party</th><th>Milestones missed</th><th>Days late</th></tr>'+
+  Object.keys(P).map(function(h){return'<tr><td>'+h+'</td><td>'+P[h].n+' of '+P[h].tot+'</td><td>'+P[h].d+'</td></tr>'}).join("")+'</table>';
+ detail(S.filter(function(s){return s.id===sel})[0],all[S.map(function(s){return s.id}).indexOf(sel)]);
+}
+function k(a,b){return'<div class="kpi"><span>'+a+'</span><strong>'+b+'</strong></div>'}
+function detail(s,a){
+ var h='<h2>'+s.name+' — custody timeline</h2><ol class="tl">';
+ a.m.forEach(function(m){
+  var cls=m.st==="pend"?"":m.st;
+  var txt=m.st==="ok"?"Done "+fmt(m.at)+" (due "+fmt(m.due)+")":m.st==="late"?"Done "+fmt(m.at)+", "+m.over+" days after due "+fmt(m.due):m.st==="bad"?"Not done. Due "+fmt(m.due)+", "+m.over+" days overdue":"Due "+fmt(m.due);
+  h+='<li class="'+cls+'"><b>'+m.n+'</b><small>'+txt+'</small><small>Custody: '+m.holder+'</small></li>'});
+ h+='</ol>';
+ h+='<div class="box"><b>Customer-facing status</b><br>'+(a.delivered?"Delivered.":a.stale||a.overdue?"Awaiting carrier update. We have opened a trace and will tell you the moment we know more.":"Estimated delivery "+fmt(a.eta)+(a.eta>s.promise?" (updated from "+fmt(s.promise)+")":"")+".")+'</div>';
+ if(a.overdue||a.stale){
+  h+='<div class="box"><b>Fault attribution</b><div class="scroll"><table><tr><th>Party</th><th>Share</th><th>Of refund '+money(s.refund)+'</th></tr>'+
+   s.split.map(function(p){return'<tr><td>'+p[0]+'</td><td>'+p[1]+'%</td><td>'+money(s.refund*p[1]/100)+'</td></tr>'}).join("")+'</table></div></div>';
+  var cp=s.split.filter(function(p){return p[0]===s.carrier})[0];
+  if(cp&&a.overdue){var amt=Math.min(s.refund*cp[1]/100,CAP);
+   h+='<div class="box"><b>Claim to '+s.carrier+'</b>: '+money(amt)+' (capped at '+money(CAP)+' per package)<pre id="ev">EVIDENCE PACKET — shipment '+s.id+'\nPromised delivery: '+fmt(s.promise)+'\nLast scan: '+(a.gap>=0&&s.last!==null?fmt(Math.min(s.last,t)):"none")+' ('+a.gap+' days ago)\nOverdue milestones: '+a.br+', total '+a.late+' days late\nCustody at breach: '+s.carrier+'\nClaim amount: '+money(amt)+'</pre><button class="act" id="file">File claim</button> <span id="fm" class="t-ok" role="status"></span></div>';
+  } else if(!cp){h+='<div class="box">No carrier had custody. The failure is internal, so the system re-sources from another FC and offers the customer a replacement or refund before they contact support.<br><button class="act" id="file">Trigger re-source</button> <span id="fm" class="t-ok" role="status"></span></div>'}
+ }
+ document.getElementById("detail").innerHTML=h;
+ var f=document.getElementById("file");
+ if(f)f.onclick=function(){document.getElementById("fm").textContent="Done (demo): action logged and customer notified."};
+}
+document.getElementById("day").oninput=render;
+render();
+</script>
+</body>
+</html>

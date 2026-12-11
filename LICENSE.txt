@@ -1,0 +1,22 @@
+Copyright (c) 2026 Annie Maurice Ekanem. All rights reserved.
+
+PROPRIETARY LICENSE - VIEWING FOR EVALUATION ONLY
+
+This repository and its contents (including the source code, design, text and
+the underlying concept and method of "Delivery Assurance") are the property of
+Annie Maurice Ekanem.
+
+Permission is granted only to view this prototype for the purpose of evaluating
+it. No other rights are granted. Without prior written permission from the
+copyright holder, you may not copy, reproduce, modify, distribute, sublicense,
+publish, sell, host, or create derivative works from any part of this
+repository, and you may not use it to build a competing product or service.
+
+All company names shown in the prototype are fictional. The prototype uses
+synthetic data and is provided "as is", without warranty of any kind.
+
+Nothing in this notice limits any rights that cannot be excluded by law, or the
+rights GitHub's Terms of Service give to other users to view and fork public
+repositories on the GitHub platform.
+
+Contact: unpopularconversations@gmail.com
