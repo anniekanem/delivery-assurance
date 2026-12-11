@@ -32,17 +32,20 @@ Delivery Assurance closes that gap. It compares every shipment with its promised
 ## How it helps
 
 **Reduce waste**
+
 - Spots orders stuck in the wrong warehouse and re-routes them early, which cuts idle stock and repeat handling.
 - Prevents duplicate shipments and surprise reshipments by catching stalled parcels before they become write-offs.
 - Surfaces recurring bottlenecks (a slow lane, a weak customs partner) so they can be fixed once instead of case by case.
 
 **Curb loss of funds**
+
 - Files evidence-backed claims automatically, so more of every loss is recovered from the party responsible.
 - Replaces blanket refunds and goodwill credits with targeted action where it is needed.
 - Reduces chargebacks, disputes and lost-parcel write-offs.
 - Gives finance an auditable record of who owed what on each failure.
 
 **Improve customer experience**
+
 - Customers hear about a problem from you first, with an honest new date.
 - Fewer "where is my order?" contacts and fewer repeat explanations.
 - One timeline across split shipments instead of conflicting dates from different carriers.
@@ -59,6 +62,7 @@ Delivery Assurance closes that gap. It compares every shipment with its promised
 | **Leadership** | Measurable KPIs: silent-stall rate, time-to-detect, time-to-resolve, ETA accuracy |
 
 **More benefits**
+
 - **Better delivery promises:** displayed dates reflect lane performance rather than guesses.
 - **Seller and marketplace metrics:** fewer late-shipment and cancellation defects.
 - **Carrier accountability:** performance is visible to both sides, which improves tracking quality.
